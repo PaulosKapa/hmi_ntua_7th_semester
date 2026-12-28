@@ -1,17 +1,10 @@
-import 'dart:nativewrappers/_internal/vm/lib/ffi_native_type_patch.dart';
+import '../models/user_progress.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
+/// Κρατά τις παλιές κλήσεις των οθονών gym και results, πάνω στο [UserProgress].
+class Loader {
+  static Future<double> loadPoints() async =>
+      UserProgress.instance.points.toDouble();
 
-class Loader{
-  static const String _key = 'points';
-  static Future<double> loadPoints()async{
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble(_key) ?? 0;
-  }
-
-  static Future<void> savePoints(double points) async{
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_key, points);
-  }
-
+  static Future<void> savePoints(double points) =>
+      UserProgress.instance.setPoints(points.round());
 }

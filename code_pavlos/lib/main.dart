@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'services/QrScannerPage.dart';
 import 'services/NFCScanPage.dart';
 import 'screens/gym.dart';
-void main() {
+import 'models/user_progress.dart';
+import 'theme/app_theme.dart';
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await UserProgress.instance.load();
   runApp(const MainApp());
 }
 
@@ -12,6 +16,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: AppTheme.light,
       home: Scaffold(
         body: Center(
           child: Column(
@@ -27,7 +32,7 @@ class MainApp extends StatelessWidget {
           child: Text("Scan"),
           ),
           ),
-          ElevatedButton(
+          Builder(builder: (context) => ElevatedButton(
   onPressed: () async {
     bool success = await Nfcscanpage().startNFC();
     if (!context.mounted) return;
@@ -38,6 +43,7 @@ class MainApp extends StatelessWidget {
     );
   },
   child: const Text('Scan NFC'),
+),
 )
 
           ]
