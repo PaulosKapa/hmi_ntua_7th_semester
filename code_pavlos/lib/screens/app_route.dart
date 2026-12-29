@@ -5,15 +5,17 @@ enum RouteEntrance {
   /// Μπαίνει από δεξιά (01 → 02, 01 → 05).
   slide,
 
-  /// Εμφανίζεται σταδιακά (05 → 06, 05 → 07, 06 → 05).
+  /// Εμφανίζεται σταδιακά (05 → 06, 05 → 07, 06 → 05, 01 → 08, 07 → 08).
   fade,
 }
 
-/// Μετάβαση 0,3 δευτερολέπτων. Στην επιστροφή η οθόνη φεύγει προς τα δεξιά.
+/// Μετάβαση 0,3 δευτερολέπτων. Στην επιστροφή η οθόνη φεύγει προς τα δεξιά,
+/// ή σβήνει σταδιακά αν το [slidesOut] είναι false.
 class AppRoute<T> extends PageRouteBuilder<T> {
   AppRoute({
     required WidgetBuilder builder,
     RouteEntrance entrance = RouteEntrance.slide,
+    bool slidesOut = true,
   }) : super(
           pageBuilder: (context, _, _) => builder(context),
           transitionDuration: const Duration(milliseconds: 300),
@@ -25,7 +27,8 @@ class AppRoute<T> extends PageRouteBuilder<T> {
             );
             // Ίδια δομή και στις δύο περιπτώσεις, για να μη χάνεται η
             // κατάσταση της οθόνης όταν αλλάζει η μετάβαση.
-            final slides = leaving || entrance == RouteEntrance.slide;
+            final slides =
+                leaving ? slidesOut : entrance == RouteEntrance.slide;
             return SlideTransition(
               position: slides
                   ? curved.drive(

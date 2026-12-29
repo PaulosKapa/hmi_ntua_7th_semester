@@ -6,22 +6,19 @@ import 'app_route.dart';
 import 'check_in_success_screen.dart';
 import 'nfc_error_screen.dart';
 import 'nfc_waiting_screen.dart';
+import 'progress_screen.dart';
 
-/// Η ροή του check-in: 05 → 06 ή 07, και 06 → 05.
+/// Η ροή του check-in: 05 → 06 ή 07, 06 → 05 και 07 → 08.
 ///
 /// Κάθε οθόνη παίρνει τη θέση της προηγούμενης, οπότε το Χ και το βελάκι
 /// επιστρέφουν πάντα στην οθόνη που ξεκίνησε το check-in.
 class CheckInFlow {
   const CheckInFlow({
     required this.user,
-    required this.onShowProgress,
     this.createCheckIn = GymCheckIn.new,
   });
 
   final UserProgress user;
-
-  /// Το κουμπί "Δες την εξέλιξη" της 07.
-  final void Function(BuildContext context) onShowProgress;
 
   final GymCheckIn Function() createCheckIn;
 
@@ -44,7 +41,8 @@ class CheckInFlow {
       (context) => CheckInSuccessScreen(
         earnedPoints: UserProgress.checkInPoints,
         totalPoints: total,
-        onShowProgress: () => onShowProgress(context),
+        onShowProgress: () =>
+            Navigator.pushReplacement(context, ProgressScreen.route(user)),
       ),
     );
   }

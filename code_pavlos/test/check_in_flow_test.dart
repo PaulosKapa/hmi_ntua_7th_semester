@@ -3,6 +3,7 @@ import 'package:code_pavlos/screens/check_in_flow.dart';
 import 'package:code_pavlos/screens/check_in_success_screen.dart';
 import 'package:code_pavlos/screens/nfc_error_screen.dart';
 import 'package:code_pavlos/screens/nfc_waiting_screen.dart';
+import 'package:code_pavlos/screens/progress_screen.dart';
 import 'package:code_pavlos/services/gym_check_in.dart';
 import 'package:code_pavlos/services/haptics.dart';
 import 'package:code_pavlos/theme/app_theme.dart';
@@ -23,7 +24,6 @@ import 'fake_nfc.dart';
 void main() {
   late List<Object?> vibrations;
   late UserProgress user;
-  late int progressOpened;
 
   setUpAll(() async {
     await (FontLoader('Inter')
@@ -37,8 +37,11 @@ void main() {
     Size size = const Size(412, 917),
   }) async {
     vibrations = [];
-    progressOpened = 0;
-    SharedPreferences.setMockInitialValues({});
+    // Ο χρήστης του prototype, πριν από το check-in.
+    SharedPreferences.setMockInitialValues({
+      'user_points': 120,
+      'gym_visits': 2,
+    });
     user = UserProgress();
     await user.load();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -55,7 +58,6 @@ void main() {
     addTearDown(tester.view.reset);
     final flow = CheckInFlow(
       user: user,
-      onShowProgress: (_) => progressOpened++,
       createCheckIn: () => GymCheckIn(nfc: nfc, readText: fakeTagText),
     );
     await tester.pumpWidget(
@@ -188,10 +190,23 @@ void main() {
     expect(vibrations, [Haptics.success.pattern]);
   });
 
-  testWidgets('07: "Δες την εξέλιξη" και βελάκι', (tester) async {
+  testWidgets('07: "Δες την εξέλιξη" ανοίγει την 08 με τους νέους πόντους',
+      (tester) async {
     await openSuccess(tester, FakeNfc());
     await tester.tap(find.text('Δες την εξέλιξη'));
-    expect(progressOpened, 1);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProgressScreen), findsOneWidget);
+    expect(find.text('ΣΤΑΔΙΟ 2 - 140/200 ΠΟΝΤΟΙ'), findsOneWidget);
+
+    // Από την 08 το βελάκι πάει στην αρχική, όχι πίσω στην 07.
+    await tester.tap(find.byType(AppBarBackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('αρχική'), findsOneWidget);
+    expect(find.byType(CheckInSuccessScreen), findsNothing);
+  });
+
+  testWidgets('07: το βελάκι γυρνά στην αρχική', (tester) async {
+    await openSuccess(tester, FakeNfc());
     await tester.tap(find.byType(AppBarBackButton));
     await tester.pumpAndSettle();
     expect(find.text('αρχική'), findsOneWidget);
