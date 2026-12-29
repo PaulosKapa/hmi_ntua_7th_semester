@@ -42,6 +42,14 @@ class UserProgress extends ChangeNotifier {
     return next == null ? 1 : _points / next.requiredPoints;
   }
 
+  /// Η ετικέτα κάτω από το δαχτυλίδι προόδου. Στο τελευταίο στάδιο δεν
+  /// υπάρχει επόμενος στόχος, οπότε δείχνει μόνο τους πόντους.
+  String get progressLabel {
+    final next = stage.next;
+    final points = next == null ? '$_points' : '$_points/${next.requiredPoints}';
+    return 'ΣΤΑΔΙΟ ${stage.number} - $points ΠΟΝΤΟΙ';
+  }
+
   String get _today {
     final d = _now();
     return '${d.year}-${d.month}-${d.day}';
