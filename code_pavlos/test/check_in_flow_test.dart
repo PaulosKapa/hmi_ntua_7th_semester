@@ -1,4 +1,6 @@
+import 'package:code_pavlos/models/user_progress.dart';
 import 'package:code_pavlos/screens/check_in_flow.dart';
+import 'package:code_pavlos/screens/check_in_success_screen.dart';
 import 'package:code_pavlos/screens/nfc_error_screen.dart';
 import 'package:code_pavlos/screens/nfc_waiting_screen.dart';
 import 'package:code_pavlos/services/gym_check_in.dart';
@@ -6,17 +8,22 @@ import 'package:code_pavlos/services/haptics.dart';
 import 'package:code_pavlos/theme/app_theme.dart';
 import 'package:code_pavlos/widgets/app_bar_back_button.dart';
 import 'package:code_pavlos/widgets/cancel_button.dart';
+import 'package:code_pavlos/widgets/info_label.dart';
 import 'package:code_pavlos/widgets/nfc_indicator.dart';
+import 'package:code_pavlos/widgets/point_chip.dart';
 import 'package:code_pavlos/widgets/text_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nfc_manager/nfc_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_nfc.dart';
 
 void main() {
   late List<Object?> vibrations;
+  late UserProgress user;
+  late int progressOpened;
 
   setUpAll(() async {
     await (FontLoader('Inter')
@@ -30,6 +37,10 @@ void main() {
     Size size = const Size(412, 917),
   }) async {
     vibrations = [];
+    progressOpened = 0;
+    SharedPreferences.setMockInitialValues({});
+    user = UserProgress();
+    await user.load();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('vibration'),
       (call) async {
@@ -43,6 +54,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final flow = CheckInFlow(
+      user: user,
+      onShowProgress: (_) => progressOpened++,
       createCheckIn: () => GymCheckIn(nfc: nfc, readText: fakeTagText),
     );
     await tester.pumpWidget(
@@ -132,6 +145,84 @@ void main() {
     await openError(tester, FakeNfc(), size: const Size(320, 568));
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.byType(CancelButton)).bottom, lessThan(568));
+  });
+
+  Future<void> openSuccess(
+    WidgetTester tester,
+    FakeNfc nfc, {
+    Size size = const Size(412, 917),
+  }) async {
+    await startFlow(tester, nfc, size: size);
+    nfc.tap('Gym');
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckInSuccessScreen), findsOneWidget);
+  }
+
+  testWidgets('07: θέσεις και κείμενα όπως στο Figma', (tester) async {
+    await openSuccess(tester, FakeNfc());
+    double top(Type type) => tester.getRect(find.byType(type)).top;
+    expect(top(NfcIndicator), closeTo(268, 1));
+    expect(top(PointChip), closeTo(522, 1));
+    expect(top(InfoLabel), closeTo(555, 1));
+    expect(top(TextActionButton), closeTo(744, 1));
+    expect(find.text('+20 πόντοι'), findsOneWidget);
+    expect(find.text('Σύνολο: 140 πόντοι'), findsOneWidget);
+    expect(find.text('Δες την εξέλιξη'), findsOneWidget);
+  });
+
+  testWidgets('07: +20 πόντοι και μία επίσκεψη, που αποθηκεύονται',
+      (tester) async {
+    await openSuccess(tester, FakeNfc());
+    expect(user.points, 140);
+    expect(user.gymVisits, 3);
+
+    // Σαν να έκλεισε και άνοιξε ξανά η εφαρμογή.
+    final reopened = UserProgress();
+    await reopened.load();
+    expect(reopened.points, 140);
+    expect(reopened.gymVisits, 3);
+  });
+
+  testWidgets('07: δονείται μία φορά με 1 παλμό', (tester) async {
+    await openSuccess(tester, FakeNfc());
+    expect(vibrations, [Haptics.success.pattern]);
+  });
+
+  testWidgets('07: "Δες την εξέλιξη" και βελάκι', (tester) async {
+    await openSuccess(tester, FakeNfc());
+    await tester.tap(find.text('Δες την εξέλιξη'));
+    expect(progressOpened, 1);
+    await tester.tap(find.byType(AppBarBackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('αρχική'), findsOneWidget);
+    expect(find.byType(CheckInSuccessScreen), findsNothing);
+  });
+
+  testWidgets('07: δεύτερο check-in προσθέτει ξανά πόντους', (tester) async {
+    final nfc = FakeNfc();
+    await openSuccess(tester, nfc);
+    await tester.tap(find.byType(AppBarBackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('αρχική'));
+    await tester.pumpAndSettle();
+    nfc.tap('Gym');
+    await tester.pumpAndSettle();
+    expect(find.text('Σύνολο: 160 πόντοι'), findsOneWidget);
+    expect(user.gymVisits, 4);
+  });
+
+  testWidgets('07: χωρά και σε μικρό κινητό', (tester) async {
+    await openSuccess(tester, FakeNfc(), size: const Size(320, 568));
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(find.byType(TextActionButton)).bottom, lessThan(568));
+  });
+
+  testWidgets('σφάλμα και ακύρωση δεν δίνουν πόντους', (tester) async {
+    await openError(tester, FakeNfc());
+    await tester.tap(find.byType(CancelButton));
+    await tester.pumpAndSettle();
+    expect(user.points, 120);
+    expect(user.gymVisits, 2);
   });
 
   testWidgets('05: το NFC κλείνει μόλις πατηθεί το Χ', (tester) async {

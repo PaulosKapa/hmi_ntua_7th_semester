@@ -32,7 +32,11 @@ class MainApp extends StatelessWidget {
           ),
           ),
           Builder(builder: (context) => ElevatedButton(
-  onPressed: () => const CheckInFlow().start(context),
+  onPressed: () => CheckInFlow(
+    user: UserProgress.instance,
+    // Προσωρινά γυρνά στην αρχική, μέχρι να υπάρχει η οθόνη 08.
+    onShowProgress: Navigator.pop,
+  ).start(context),
   child: const Text('Scan NFC'),
 ),
 )
