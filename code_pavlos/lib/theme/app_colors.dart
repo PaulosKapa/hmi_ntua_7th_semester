@@ -31,4 +31,7 @@ class AppColors {
   static const Color cancel = Color(0xFFD34D4D);
   static const Color cancelText = Color(0xFFFFFFFF);
   static const Color secondaryDark = Color(0xFF3B0606);
+
+  // Ανενεργά κουμπιά (#1D1B20 με 10% αδιαφάνεια)
+  static const Color disabled = Color(0x1A1D1B20);
 }

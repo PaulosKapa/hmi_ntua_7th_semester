@@ -41,14 +41,49 @@ class AppTheme {
         titleTextStyle: AppTextStyles.heading,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.buttonLabel,
-          textStyle: AppTextStyles.label,
-          minimumSize: const Size.fromHeight(56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.m),
-          ),
+        style: _buttonStyle(
+          color: AppColors.primary,
+          pressedColor: AppColors.buttonPressed,
+          labelColor: AppColors.buttonLabel,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _buttonStyle(
+          color: Colors.transparent,
+          pressedColor: AppColors.background,
+          labelColor: AppColors.primaryDark,
+          side: const BorderSide(color: AppColors.primaryDark),
+        ),
+      ),
+    );
+  }
+
+  /// Κοινή μορφή των κουμπιών με κείμενο. Το πάτημα αλλάζει το φόντο,
+  /// χωρίς το εφέ κυματισμού του Material.
+  static ButtonStyle _buttonStyle({
+    required Color color,
+    required Color pressedColor,
+    required Color labelColor,
+    BorderSide? side,
+  }) {
+    return ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.pressed) ? pressedColor : color,
+      ),
+      foregroundColor: WidgetStatePropertyAll(labelColor),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+      elevation: const WidgetStatePropertyAll(0),
+      textStyle: const WidgetStatePropertyAll(AppTextStyles.label),
+      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(56)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      ),
+      side: side == null ? null : WidgetStatePropertyAll(side),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.s),
         ),
       ),
     );
