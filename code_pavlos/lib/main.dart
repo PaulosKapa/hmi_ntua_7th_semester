@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'services/QrScannerPage.dart';
-import 'services/NFCScanPage.dart';
+import 'services/gym_check_in.dart';
 import 'screens/gym.dart';
 import 'models/user_progress.dart';
 import 'theme/app_theme.dart';
@@ -34,12 +34,12 @@ class MainApp extends StatelessWidget {
           ),
           Builder(builder: (context) => ElevatedButton(
   onPressed: () async {
-    bool success = await Nfcscanpage().startNFC();
+    final result = await GymCheckIn().scan();
     if (!context.mounted) return;
     
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => Gym(error: success)),
+      MaterialPageRoute(builder: (context) => Gym(error: result != CheckInResult.success)),
     );
   },
   child: const Text('Scan NFC'),
