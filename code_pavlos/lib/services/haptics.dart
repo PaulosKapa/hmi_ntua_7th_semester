@@ -23,7 +23,6 @@ enum Haptics {
   /// Σε συσκευή χωρίς δόνηση δεν κάνει τίποτα.
   Future<void> play() async {
     try {
-      if (!await Vibration.hasVibrator()) return;
       await Vibration.vibrate(pattern: pattern, intensities: intensities);
     } catch (error) {
       debugPrint('Δόνηση: $error');

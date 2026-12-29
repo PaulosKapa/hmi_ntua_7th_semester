@@ -36,27 +36,33 @@ class _NfcWaitingScreenState extends State<NfcWaitingScreen> {
 
   Future<void> _scan() async {
     final result = await _checkIn.scan();
-    if (mounted) widget.onResult(result);
+    if (mounted && result != CheckInResult.cancelled) widget.onResult(result);
   }
 
   void _close() => Navigator.pop(context);
 
   @override
   Widget build(BuildContext context) {
-    return ScreenLayout(
-      appBar: CeleryAppBar.back(title: 'Check-in', onBack: _close),
-      children: [
-        const Spacer(flex: 164),
-        GestureDetector(
-          // Μόνο για την επίδειξη σε κινητό χωρίς NFC.
-          onTap: _checkIn.failDemo,
-          excludeFromSemantics: true,
-          child: const NfcIndicator(state: NfcState.waiting),
-        ),
-        const Spacer(flex: 285),
-        CancelButton(onPressed: _close),
-        const Spacer(flex: 117),
-      ],
+    return PopScope(
+      // Το NFC κλείνει αμέσως, πριν τελειώσει η μετάβαση.
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _checkIn.cancel();
+      },
+      child: ScreenLayout(
+        appBar: CeleryAppBar.back(title: 'Check-in', onBack: _close),
+        children: [
+          const Spacer(flex: 164),
+          GestureDetector(
+            // Μόνο για την επίδειξη σε κινητό χωρίς NFC.
+            onTap: _checkIn.failDemo,
+            excludeFromSemantics: true,
+            child: const NfcIndicator(state: NfcState.waiting),
+          ),
+          const Spacer(flex: 285),
+          CancelButton(onPressed: _close),
+          const Spacer(flex: 117),
+        ],
+      ),
     );
   }
 }

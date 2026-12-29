@@ -9,41 +9,44 @@ enum NfcState { waiting, error, success }
 
 /// Το component NFC Indicator: δείχνει σε ποιο σημείο είναι το check-in.
 class NfcIndicator extends StatelessWidget {
-  const NfcIndicator({super.key, required this.state});
+  const NfcIndicator({super.key, required this.state, this.message});
 
   final NfcState state;
+
+  /// Αντικαθιστά το μήνυμα της κατάστασης.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
     return switch (state) {
-      NfcState.waiting => const StatusIndicator(
+      NfcState.waiting => StatusIndicator(
           ringColor: AppColors.background,
           ringBorderColor: AppColors.primary,
           coreColor: AppColors.background,
           coreBorderColor: AppColors.primary,
-          icon: StatusIcon(
+          icon: const StatusIcon(
             StatusIconShape.waves,
             color: AppColors.primaryDark,
           ),
-          message: 'Πλησιάστε την κάρτα γυμναστηρίου',
+          message: message ?? 'Πλησιάστε την κάρτα γυμναστηρίου',
         ),
-      NfcState.error => const StatusIndicator(
+      NfcState.error => StatusIndicator(
           ringColor: AppColors.border,
           ringBorderColor: AppColors.unhealthyContainer,
           coreColor: AppColors.unhealthyContainer,
-          icon: StatusIcon(StatusIconShape.close, color: AppColors.text),
-          message: 'Δε διαβάστηκε. Δοκιμάστε ξανά.',
+          icon: const StatusIcon(StatusIconShape.close, color: AppColors.text),
+          message: message ?? 'Δε διαβάστηκε. Δοκιμάστε ξανά.',
         ),
-      NfcState.success => const StatusIndicator(
+      NfcState.success => StatusIndicator(
           ringColor: AppColors.background,
           ringBorderColor: AppColors.primary,
           coreColor: AppColors.healthyContainer,
           coreBorderColor: AppColors.primary,
-          icon: StatusIcon(
+          icon: const StatusIcon(
             StatusIconShape.check,
             color: AppColors.primaryDark,
           ),
-          message: 'Η επίσκεψη καταγράφηκε!',
+          message: message ?? 'Η επίσκεψη καταγράφηκε!',
         ),
     };
   }

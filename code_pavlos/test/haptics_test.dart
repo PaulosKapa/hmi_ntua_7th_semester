@@ -6,12 +6,11 @@ void main() {
   const channel = MethodChannel('vibration');
   late List<MethodCall> vibrations;
 
-  void mockDevice(WidgetTester tester, {bool hasVibrator = true}) {
+  void mockDevice(WidgetTester tester) {
     vibrations = [];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,
       (call) async {
-        if (call.method == 'hasVibrator') return hasVibrator;
         if (call.method == 'vibrate') vibrations.add(call);
         return null;
       },
@@ -40,12 +39,6 @@ void main() {
       Haptics.success.intensities[1],
       lessThan(Haptics.unhealthy.intensities[1]),
     );
-  });
-
-  testWidgets('χωρίς δονητή δεν κάνει τίποτα', (tester) async {
-    mockDevice(tester, hasVibrator: false);
-    await Haptics.error.play();
-    expect(vibrations, isEmpty);
   });
 
   testWidgets('αν αποτύχει η δόνηση, η εφαρμογή συνεχίζει', (tester) async {

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'services/QrScannerPage.dart';
-import 'services/gym_check_in.dart';
-import 'screens/gym.dart';
-import 'screens/nfc_waiting_screen.dart';
+import 'screens/check_in_flow.dart';
 import 'models/user_progress.dart';
 import 'theme/app_theme.dart';
 Future<void> main() async {
@@ -34,17 +32,7 @@ class MainApp extends StatelessWidget {
           ),
           ),
           Builder(builder: (context) => ElevatedButton(
-  onPressed: () => Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => NfcWaitingScreen(
-        onResult: (result) => Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => Gym(error: result != CheckInResult.success)),
-        ),
-      ),
-    ),
-  ),
+  onPressed: () => const CheckInFlow().start(context),
   child: const Text('Scan NFC'),
 ),
 )
