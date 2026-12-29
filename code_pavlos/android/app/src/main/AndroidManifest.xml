@@ -3,7 +3,7 @@
 <uses-permission android:name="android.permission.CAMERA" />
 <uses-feature android:name="android.hardware.nfc" android:required="false"/>
     <application
-        android:label="code_pavlos"
+        android:label="Celery"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
